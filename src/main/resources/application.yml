@@ -1,0 +1,97 @@
+spring:
+  application:
+    name: cute_game
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:cute_game}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+      pool-name: CuteGameHikariPool
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+      file-size-threshold: 2KB
+
+mybatis-plus:
+    configuration:
+      log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+      map-underscore-to-camel-case: true
+    global-config:
+      db-config:
+        id-type: auto
+
+jwt:
+  secret-key: ${JWT_SECRET_KEY:WelcomeToCuteGameTownAndHaveFunPlayingGames2024SecureKey!@#}
+  expiration-time: 604800000
+  refresh-expiration-time: 2592000000
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  rate-limit:
+    enabled: true
+    default-limit: 100
+    default-period: 60
+    safe-uris: /api/mention/unread-count,/api/game-rating/stats/,/api/wheel/
+
+dromara:
+  x-file-storage:
+    default-platform: ${FILE_STORAGE_DEFAULT_PLATFORM:local-plus-1}
+    thumbnail-suffix: ".min.jpg"
+    local-plus:
+      - platform: local-plus-1
+        enable-storage: true
+        enable-access: true
+        storage-path: ${FILE_STORAGE_LOCAL_PATH:./uploads/}
+        domain: ${FILE_STORAGE_LOCAL_DOMAIN:http://localhost:8080/local-plus/}
+        base-path: cute-game/
+        path-patterns: /local-plus/**
+    aliyun-oss:
+      - platform: aliyun-oss-1
+        enable-storage: ${ALIYUN_OSS_ENABLED:false}
+        access-key: ${ALIYUN_OSS_ACCESS_KEY:}
+        secret-key: ${ALIYUN_OSS_SECRET_KEY:}
+        end-point: ${ALIYUN_OSS_END_POINT:oss-cn-guangzhou.aliyuncs.com}
+        bucket-name: ${ALIYUN_OSS_BUCKET_NAME:oss-ysf}
+        domain: ${ALIYUN_OSS_DOMAIN:https://oss-ysf.oss-cn-guangzhou.aliyuncs.com/}
+        base-path: cute-game/
+
+stock:
+  service:
+    url: ${STOCK_SERVICE_URL:http://localhost:8000}
+    auto-start: ${STOCK_AUTO_START:true}
+    python-cmd: ${STOCK_PYTHON_CMD:python}
+    script-path: ${STOCK_SCRIPT_PATH:}
+
+logging:
+  level:
+    root: INFO
+    com.ice.cute_game: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/cute_game.log
+    max-size: 10MB
+    max-history: 30
