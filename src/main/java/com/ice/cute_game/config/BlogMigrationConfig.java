@@ -12,7 +12,7 @@ public class BlogMigrationConfig {
 
     @Bean
     public CommandLineRunner blogMigrationRunner(JdbcTemplate jdbcTemplate) {
-        return args -> {
+        return unused -> {
             addColumnIfNotExists(jdbcTemplate, "blog", "share_count",
                     "ALTER TABLE `blog` ADD COLUMN `share_count` INT NOT NULL DEFAULT 0 COMMENT '分享数' AFTER `like_count`");
 
@@ -109,9 +109,10 @@ public class BlogMigrationConfig {
 
     private void addColumnIfNotExists(JdbcTemplate jt, String table, String column, String alterSql) {
         try {
-            boolean exists = jt.queryForObject(
+            Integer count = jt.queryForObject(
                     "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
-                    Integer.class, table, column) > 0;
+                    Integer.class, table, column);
+            boolean exists = count != null && count > 0;
             if (!exists) {
                 jt.execute(alterSql);
                 log.info("已添加 {}.{} 字段", table, column);
@@ -123,9 +124,10 @@ public class BlogMigrationConfig {
 
     private void createTableIfNotExists(JdbcTemplate jt, String table, String createSql) {
         try {
-            boolean exists = jt.queryForObject(
+            Integer count = jt.queryForObject(
                     "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?",
-                    Integer.class, table) > 0;
+                    Integer.class, table);
+            boolean exists = count != null && count > 0;
             if (!exists) {
                 jt.execute(createSql);
                 log.info("已创建 {} 表", table);

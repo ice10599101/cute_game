@@ -40,6 +40,11 @@ mybatis-plus:
       db-config:
         id-type: auto
 
+spring.jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
 jwt:
   secret-key: ${JWT_SECRET_KEY:WelcomeToCuteGameTownAndHaveFunPlayingGames2024SecureKey!@#}
   expiration-time: 604800000

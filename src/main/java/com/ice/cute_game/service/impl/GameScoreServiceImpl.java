@@ -89,7 +89,7 @@ public class GameScoreServiceImpl implements GameScoreService {
         String targetKey = getRedisKey(gameId, type);
         Set<ZSetOperations.TypedTuple<String>> top10 = redisTemplate.opsForZSet().reverseRangeWithScores(targetKey, 0, 9);
 
-        // 如果 Redis 是空的（刚重启），去 MySQL 里兜底拉取数据
+
         if (top10 == null || top10.isEmpty()) {
             syncRedisFromMySql(gameId);
             top10 = redisTemplate.opsForZSet().reverseRangeWithScores(targetKey, 0, 9);
@@ -131,7 +131,7 @@ public class GameScoreServiceImpl implements GameScoreService {
         return Result.success(myInfo);
     }
 
-    // 辅助方法：从 MySQL 读取旧数据刷入 Redis
+
     private void syncRedisFromMySql(Long gameId) {
         try {
             QueryWrapper<GameScore> queryWrapper = new QueryWrapper<>();
